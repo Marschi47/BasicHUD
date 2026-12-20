@@ -1,44 +1,56 @@
 package com.github.marschi47.basichud;
 
-import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.common.gameevent.InputEvent;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.settings.KeyBinding;
 import org.lwjgl.input.Keyboard;
+import org.lwjgl.input.Mouse;
 
 public class KeystrokesTracker {
 
-    public static boolean wPressed = false;
-    public static boolean aPressed = false;
-    public static boolean sPressed = false;
-    public static boolean dPressed = false;
-    public static boolean spacePressed = false;
-    public static boolean shiftPressed = false;
-
-    @SubscribeEvent
-    public void onKeyInput(InputEvent.KeyInputEvent event) {
-        int key = Keyboard.getEventKey();
-
-        boolean state = Keyboard.getEventKeyState();
-
-        if (key == Keyboard.KEY_W) {
-            wPressed = state;
-        } else if (key == Keyboard.KEY_A) {
-            aPressed = state;
-        } else if (key == Keyboard.KEY_S) {
-            sPressed = state;
-        } else if (key == Keyboard.KEY_D) {
-            dPressed = state;
-        } else if (key == Keyboard.KEY_LSHIFT) {
-            shiftPressed = state;
-        } else if (key == Keyboard.KEY_SPACE) {
-            spacePressed = state;
+    private static boolean isKeyBindingDown(KeyBinding keyBind) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.currentScreen != null) {
+            return false;
         }
+        int keyCode = keyBind.getKeyCode();
+        if (keyCode > 0 && keyCode < Keyboard.KEYBOARD_SIZE) {
+            return Keyboard.isKeyDown(keyCode);
+        } else if (keyCode < 0) {
+            int mouseButton = keyCode + 100;
+            return mouseButton >= 0 && mouseButton < Mouse.getButtonCount() && Mouse.isButtonDown(mouseButton);
+        }
+        return false;
+    }
+
+    public static boolean isForwardPressed() {
+        return isKeyBindingDown(Minecraft.getMinecraft().gameSettings.keyBindForward);
+    }
+
+    public static boolean isLeftPressed() {
+        return isKeyBindingDown(Minecraft.getMinecraft().gameSettings.keyBindLeft);
+    }
+
+    public static boolean isBackPressed() {
+        return isKeyBindingDown(Minecraft.getMinecraft().gameSettings.keyBindBack);
+    }
+
+    public static boolean isRightPressed() {
+        return isKeyBindingDown(Minecraft.getMinecraft().gameSettings.keyBindRight);
+    }
+
+    public static boolean isJumpPressed() {
+        return isKeyBindingDown(Minecraft.getMinecraft().gameSettings.keyBindJump);
+    }
+
+    public static boolean isSneakPressed() {
+        return isKeyBindingDown(Minecraft.getMinecraft().gameSettings.keyBindSneak);
     }
 
     public static boolean leftClickPressed() {
-        return MouseInputHandler.leftClickState;
+        return Minecraft.getMinecraft().currentScreen == null && Mouse.isButtonDown(0);
     }
 
     public static boolean rightClickPressed() {
-        return MouseInputHandler.rightClickState;
+        return Minecraft.getMinecraft().currentScreen == null && Mouse.isButtonDown(1);
     }
 }

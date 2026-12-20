@@ -5,25 +5,17 @@ import net.minecraftforge.fml.common.gameevent.InputEvent;
 import org.lwjgl.input.Mouse;
 
 public class MouseInputHandler {
-    public static boolean leftClickState = false;
-    public static boolean rightClickState = false;
 
     @SubscribeEvent
     public void onMouseInput(InputEvent.MouseInputEvent event) {
-        // --- Input Handling (State Tracking) ---
+        if (!Mouse.getEventButtonState()) {
+            return;
+        }
         int button = Mouse.getEventButton();
-        boolean state = Mouse.getEventButtonState();
-
         if (button == 0) { // left click
-            leftClickState = state;
-            if (state) {
-                CpsTracker.recordLeftClick();
-            }
+            CpsTracker.recordLeftClick();
         } else if (button == 1) { // right click
-            rightClickState = state;
-            if (state) {
-                CpsTracker.recordRightClick();
-            }
+            CpsTracker.recordRightClick();
         }
     }
 }

@@ -40,9 +40,6 @@ public class BasicHUD {
         // CpsTracker
         MinecraftForge.EVENT_BUS.register(new CpsTracker());
 
-        // keystrokes
-        MinecraftForge.EVENT_BUS.register(new KeystrokesTracker());
-
         // config keybind
         openConfigKey = new KeyBinding("Open Config", Keyboard.KEY_K, "BasicHUD");
         ClientRegistry.registerKeyBinding(openConfigKey);

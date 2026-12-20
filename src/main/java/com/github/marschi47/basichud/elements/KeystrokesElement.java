@@ -43,13 +43,13 @@ public class KeystrokesElement extends HudElement {
         int yPos = bottomAlign ? screenHeight - y - totalHeight : y;
 
         // W
-        drawKey(fr, "W", xPos + BOX_SIZE + GAP, yPos, BOX_SIZE, ROW_HEIGHT, KeystrokesTracker.wPressed);
+        drawKey(fr, "W", xPos + BOX_SIZE + GAP, yPos, BOX_SIZE, ROW_HEIGHT, KeystrokesTracker.isForwardPressed());
 
         // A S D
         int yRow2 = yPos + ROW_HEIGHT + GAP;
-        drawKey(fr, "A", xPos, yRow2, BOX_SIZE, ROW_HEIGHT, KeystrokesTracker.aPressed);
-        drawKey(fr, "S", xPos + BOX_SIZE + GAP, yRow2, BOX_SIZE, ROW_HEIGHT, KeystrokesTracker.sPressed);
-        drawKey(fr, "D", xPos + (BOX_SIZE + GAP) * 2, yRow2, BOX_SIZE, ROW_HEIGHT, KeystrokesTracker.dPressed);
+        drawKey(fr, "A", xPos, yRow2, BOX_SIZE, ROW_HEIGHT, KeystrokesTracker.isLeftPressed());
+        drawKey(fr, "S", xPos + BOX_SIZE + GAP, yRow2, BOX_SIZE, ROW_HEIGHT, KeystrokesTracker.isBackPressed());
+        drawKey(fr, "D", xPos + (BOX_SIZE + GAP) * 2, yRow2, BOX_SIZE, ROW_HEIGHT, KeystrokesTracker.isRightPressed());
 
         // LMB RMB
         int yRow3 = yRow2 + ROW_HEIGHT + GAP;
@@ -60,11 +60,11 @@ public class KeystrokesElement extends HudElement {
 
         // Space
         int yRow4 = yRow3 + ROW_HEIGHT + GAP;
-        drawKey(fr, "Space", xPos, yRow4, totalWidth, ROW_HEIGHT, KeystrokesTracker.spacePressed);
+        drawKey(fr, "Space", xPos, yRow4, totalWidth, ROW_HEIGHT, KeystrokesTracker.isJumpPressed());
 
         // Shift
         int yRow5 = yRow4 + ROW_HEIGHT + GAP;
-        drawKey(fr, "Shift", xPos, yRow5, totalWidth, ROW_HEIGHT, KeystrokesTracker.shiftPressed);
+        drawKey(fr, "Shift", xPos, yRow5, totalWidth, ROW_HEIGHT, KeystrokesTracker.isSneakPressed());
     }
 
     @Override
