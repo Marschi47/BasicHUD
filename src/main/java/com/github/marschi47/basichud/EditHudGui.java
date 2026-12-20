@@ -22,7 +22,14 @@ public class EditHudGui extends GuiScreen {
     @Override
     public void initGui() {
         super.initGui();
+        this.draggingElement = null;
         this.buttonList.add(new GuiButton(0, this.width / 2 - 75, this.height / 2 - 10, 150, 20, "Open more Settings"));
+    }
+
+    @Override
+    public void onGuiClosed() {
+        this.draggingElement = null;
+        super.onGuiClosed();
     }
 
     @Override
@@ -59,7 +66,17 @@ public class EditHudGui extends GuiScreen {
     protected void mouseClicked(int mouseX, int mouseY, int mouseButton) throws IOException {
         super.mouseClicked(mouseX, mouseY, mouseButton);
 
+        if (mc.currentScreen != this) {
+            return;
+        }
+
         if (mouseButton == 0) {
+            for (GuiButton button : this.buttonList) {
+                if (button.visible && mouseX >= button.xPosition && mouseY >= button.yPosition
+                        && mouseX < button.xPosition + button.width && mouseY < button.yPosition + button.height) {
+                    return;
+                }
+            }
             for (HudElement element : HudElementRegistry.getElements()) {
                 if (element.enabled) {
                     int w = element.getWidth();
@@ -85,29 +102,39 @@ public class EditHudGui extends GuiScreen {
 
     @Override
     protected void mouseClickMove(int mouseX, int mouseY, int clickedMouseButton, long timeSinceLastClick) {
-        if (draggingElement != null) {
-            // Grid snapping: snap to GRID_SIZE pixel grid
+        if (clickedMouseButton == 0 && draggingElement != null) {
+            // Grid snapping: snap to GRID_SIZE pixel grid and clamp to screen bounds
             int rawX = mouseX - dragOffsetActualX;
             int rawY = mouseY - dragOffsetActualY;
-            tempX = (rawX / GRID_SIZE) * GRID_SIZE;
-            tempY = (rawY / GRID_SIZE) * GRID_SIZE;
+            int snappedX = Math.round((float) rawX / GRID_SIZE) * GRID_SIZE;
+            int snappedY = Math.round((float) rawY / GRID_SIZE) * GRID_SIZE;
+
+            int maxX = Math.max(0, this.width - draggingElement.getWidth());
+            int maxY = Math.max(0, this.height - draggingElement.getHeight());
+            tempX = Math.max(0, Math.min(snappedX, maxX));
+            tempY = Math.max(0, Math.min(snappedY, maxY));
         }
     }
 
     @Override
     protected void mouseReleased(int mouseX, int mouseY, int state) {
         super.mouseReleased(mouseX, mouseY, state);
-        if (draggingElement != null) {
+        if (state == 0 && draggingElement != null) {
             int w = draggingElement.getWidth();
             int h = draggingElement.getHeight();
 
-            int centerX = tempX + w / 2;
-            int centerY = tempY + h / 2;
+            int maxX = Math.max(0, this.width - w);
+            int maxY = Math.max(0, this.height - h);
+            int clampedX = Math.max(0, Math.min(tempX, maxX));
+            int clampedY = Math.max(0, Math.min(tempY, maxY));
+
+            int centerX = clampedX + w / 2;
+            int centerY = clampedY + h / 2;
             boolean anchorRight = centerX > this.width / 2;
             boolean anchorBottom = centerY > this.height / 2;
 
-            int configX = anchorRight ? (this.width - tempX - w) : tempX;
-            int configY = anchorBottom ? (this.height - tempY - h) : tempY;
+            int configX = Math.max(0, anchorRight ? (this.width - clampedX - w) : clampedX);
+            int configY = Math.max(0, anchorBottom ? (this.height - clampedY - h) : clampedY);
 
             draggingElement.rightAlign = anchorRight;
             draggingElement.bottomAlign = anchorBottom;
