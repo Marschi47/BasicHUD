@@ -7,8 +7,6 @@ import org.lwjgl.input.Mouse;
 public class MouseInputHandler {
     public static boolean leftClickState = false;
     public static boolean rightClickState = false;
-    public static boolean leftClickedThisTick = false;
-    public static boolean rightClickedThisTick = false;
 
     @SubscribeEvent
     public void onMouseInput(InputEvent.MouseInputEvent event) {
@@ -19,12 +17,12 @@ public class MouseInputHandler {
         if (button == 0) { // left click
             leftClickState = state;
             if (state) {
-                leftClickedThisTick = true; // for cps tracker
+                CpsTracker.recordLeftClick();
             }
         } else if (button == 1) { // right click
             rightClickState = state;
             if (state) {
-                rightClickedThisTick = true; // for cps tracker
+                CpsTracker.recordRightClick();
             }
         }
     }

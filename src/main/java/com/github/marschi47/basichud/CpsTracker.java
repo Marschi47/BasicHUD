@@ -9,7 +9,8 @@ public class CpsTracker {
     public static int leftCps = 0;
     public static int rightCps = 0;
 
-    private static final int BUFFER_SIZE = 100;
+    private static final int BUFFER_SIZE = 256;
+    private static final long ONE_SECOND_NANOS = 1_000_000_000L;
     private static final long[] lClicks = new long[BUFFER_SIZE];
     private static final long[] rClicks = new long[BUFFER_SIZE];
     private static int lHead = 0;
@@ -19,43 +20,54 @@ public class CpsTracker {
     private static int rTail = 0;
     private static int rCount = 0;
 
+    public static void recordLeftClick() {
+        long now = System.nanoTime();
+        pruneLeft(now);
+        if (lCount == BUFFER_SIZE) {
+            lHead = (lHead + 1) % BUFFER_SIZE;
+            lCount--;
+        }
+        lClicks[lTail] = now;
+        lTail = (lTail + 1) % BUFFER_SIZE;
+        lCount++;
+        leftCps = lCount;
+    }
+
+    public static void recordRightClick() {
+        long now = System.nanoTime();
+        pruneRight(now);
+        if (rCount == BUFFER_SIZE) {
+            rHead = (rHead + 1) % BUFFER_SIZE;
+            rCount--;
+        }
+        rClicks[rTail] = now;
+        rTail = (rTail + 1) % BUFFER_SIZE;
+        rCount++;
+        rightCps = rCount;
+    }
+
+    private static void pruneLeft(long now) {
+        while (lCount > 0 && now - lClicks[lHead] > ONE_SECOND_NANOS) {
+            lHead = (lHead + 1) % BUFFER_SIZE;
+            lCount--;
+        }
+    }
+
+    private static void pruneRight(long now) {
+        while (rCount > 0 && now - rClicks[rHead] > ONE_SECOND_NANOS) {
+            rHead = (rHead + 1) % BUFFER_SIZE;
+            rCount--;
+        }
+    }
+
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
-            long currentTime = System.currentTimeMillis();
-
-            // if click add to queue
-            if (MouseInputHandler.leftClickedThisTick) {
-                if (lCount == BUFFER_SIZE) {
-                    lHead = (lHead + 1) % BUFFER_SIZE;
-                    lCount--;
-                }
-                lClicks[lTail] = currentTime;
-                lTail = (lTail + 1) % BUFFER_SIZE;
-                lCount++;
-                MouseInputHandler.leftClickedThisTick = false; // reset flag
-            }
-            if (MouseInputHandler.rightClickedThisTick) {
-                if (rCount == BUFFER_SIZE) {
-                    rHead = (rHead + 1) % BUFFER_SIZE;
-                    rCount--;
-                }
-                rClicks[rTail] = currentTime;
-                rTail = (rTail + 1) % BUFFER_SIZE;
-                rCount++;
-                MouseInputHandler.rightClickedThisTick = false; // reset flag
-            }
+            long now = System.nanoTime();
 
             // older than 1 sec gets removed
-            while (lCount > 0 && lClicks[lHead] < currentTime - 1000) {
-                lHead = (lHead + 1) % BUFFER_SIZE;
-                lCount--;
-            }
-
-            while (rCount > 0 && rClicks[rHead] < currentTime - 1000) {
-                rHead = (rHead + 1) % BUFFER_SIZE;
-                rCount--;
-            }
+            pruneLeft(now);
+            pruneRight(now);
 
             // set final count
             leftCps = lCount;
