@@ -32,21 +32,11 @@ public class PotionElement extends HudElement {
     }
 
     @Override
-    public int resolveX(int screenWidth) {
-        // Potion element uses a slightly different alignment approach for right-align
-        // (the original code used screenWidth - x, not screenWidth - x - width)
-        return rightAlign ? screenWidth - x : x;
-    }
-
-    @Override
-    public int resolveY(int screenHeight) {
-        // For the editor, use estimated height
-        return bottomAlign ? screenHeight - y - getHeight() : y;
-    }
-
-    @Override
     public void render(FontRenderer fr, int drawX, int drawY, int screenWidth, int screenHeight) {
         Minecraft mc = Minecraft.getMinecraft();
+        if (mc.thePlayer == null) {
+            return;
+        }
         Collection<PotionEffect> effects = mc.thePlayer.getActivePotionEffects();
 
         if (!effects.isEmpty()) {
@@ -57,26 +47,29 @@ public class PotionElement extends HudElement {
             int yOffset = bottomAlign ? screenHeight - y - totalListHeight : y;
 
             for (PotionEffect effect : effects) {
-                Potion potion = Potion.potionTypes[effect.getPotionID()];
+                int potionId = effect.getPotionID();
+                if (potionId < 0 || potionId >= Potion.potionTypes.length) {
+                    continue;
+                }
+                Potion potion = Potion.potionTypes[potionId];
+                if (potion == null) {
+                    continue;
+                }
+
                 String name = I18n.format(potion.getName());
-                if (effect.getAmplifier() == 1) {
-                    name += " II";
-                } else if (effect.getAmplifier() == 2) {
-                    name += " III";
-                } else if (effect.getAmplifier() == 3) {
-                    name += " IV";
+                int amplifier = effect.getAmplifier();
+                if (amplifier > 0) {
+                    name += " " + formatLevel(amplifier + 1);
                 }
 
                 String duration = Potion.getDurationString(effect);
                 String displayText = name + ": " + duration;
+                int textWidth = fr.getStringWidth(displayText);
 
-                int lineDrawX = xPos;
-                if (rightAlign) {
-                    lineDrawX = xPos - fr.getStringWidth(displayText);
-                }
+                int lineDrawX = rightAlign ? xPos - textWidth : xPos;
 
                 if (background) {
-                    drawBackgroundBox(lineDrawX - 2, yOffset - 1, fr.getStringWidth(displayText) + 4,
+                    drawBackgroundBox(lineDrawX - 2, yOffset - 1, textWidth + 4,
                             fr.FONT_HEIGHT + 1);
                 }
 
@@ -85,6 +78,21 @@ public class PotionElement extends HudElement {
                 fr.drawStringWithShadow(displayText, lineDrawX, yOffset, renderColor);
                 yOffset += lineHeight;
             }
+        }
+    }
+
+    private static String formatLevel(int level) {
+        switch (level) {
+            case 2: return "II";
+            case 3: return "III";
+            case 4: return "IV";
+            case 5: return "V";
+            case 6: return "VI";
+            case 7: return "VII";
+            case 8: return "VIII";
+            case 9: return "IX";
+            case 10: return "X";
+            default: return String.valueOf(level);
         }
     }
 
