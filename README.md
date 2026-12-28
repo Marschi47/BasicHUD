@@ -1,7 +1,7 @@
 ![BasicHUD Logo](images/BasicHUD.png)
 # BasicHUD
 
-**BasicHUD** is a Forge mod for Minecraft 1.8.9 that displays basic information as a customizable HUD.
+**BasicHUD** is a lightweight Forge mod for Minecraft 1.8.9 that displays basic information as a customizable HUD.
 
 ## Features
 
